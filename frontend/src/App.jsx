@@ -1,17 +1,17 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import ServiceDetail from "./pages/ServiceDetail.jsx";
+import ServiceDetail from "./pages/ServiceDetail";
 import Booking from "./pages/Booking";
 import Profile from "./pages/Profile";
 import Orders from "./pages/Orders";
 import Wallet from "./pages/Wallet";
 import AskAI from "./pages/AskAI";
-
-<div className="bg-red-500 text-white p-10">
-  Tailwind Test
-</div>
-
+import Login from "./pages/Login";
+import AdminDashboard from "./pages/AdminDashboard";
+import WorkerDashboard from "./pages/WorkerDashboard";
+import AdminRoute from "./components/AdminRoute";
+import WorkerRoute from "./components/WorkerRoute";
 
 function App() {
   return (
@@ -19,12 +19,34 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+
           <Route path="/service/:id" element={<ServiceDetail />} />
           <Route path="/book/:id" element={<Booking />} />
+
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/orders" element={<Orders />} />
           <Route path="/profile/wallet" element={<Wallet />} />
+
           <Route path="/ask-ai" element={<AskAI />} />
+
+          <Route
+            path="/admin/dashboard"
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            }
+          />
+
+          <Route
+            path="/worker/dashboard"
+            element={
+              <WorkerRoute>
+                <WorkerDashboard />
+              </WorkerRoute>
+            }
+          />
         </Routes>
       </Layout>
     </BrowserRouter>

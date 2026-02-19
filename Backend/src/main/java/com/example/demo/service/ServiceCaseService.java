@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ServiceCaseService {
@@ -76,12 +77,10 @@ public class ServiceCaseService {
 
         ServiceCase serviceCase = getCaseById(caseId);
 
-        // ✅ Idempotent close
         if (serviceCase.getStatus() == CaseStatus.CLOSED) {
             return serviceCase;
         }
 
-        // 🔒 STRICT lifecycle enforcement
         if (serviceCase.getStatus() != CaseStatus.IN_PROGRESS) {
             throw new BusinessException(
                     "INVALID_CASE_STATE",
@@ -94,7 +93,6 @@ public class ServiceCaseService {
 
         ServiceCase saved = repository.save(serviceCase);
 
-        // ✅ Cashback (10%) only if assisted user exists
         if (saved.getAssistedByUserId() != null) {
 
             BigDecimal cashback =
@@ -115,5 +113,12 @@ public class ServiceCaseService {
         );
 
         return saved;
+    }
+
+    /* =========================
+       GET CASES BY WORKER
+       ========================= */
+    public List<ServiceCase> getCasesByWorker(Long workerId) {
+        return repository.findByWorkerId(workerId);
     }
 }

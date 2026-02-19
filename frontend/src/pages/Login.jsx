@@ -1,33 +1,60 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../api/api";
 
 export default function Login() {
   const navigate = useNavigate();
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleLogin = () => {
-    localStorage.setItem("userId", "101");
-    navigate("/app");
+  const handleLogin = async () => {
+    try {
+      const res = await api.post("/users/login", {
+        mobile,
+        password,
+      });
+
+      const user = res.data.data;
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Role based redirect
+      if (user.role === "ADMIN") {
+        navigate("/admin/dashboard");
+      } else if (user.role === "WORKER") {
+        navigate("/worker/dashboard");
+      } else {
+        navigate("/profile");
+      }
+    } catch (err) {
+      alert("Invalid credentials");
+    }
   };
 
   return (
-    <div style={styles.container}>
-      <h2>Login</h2>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Login</h1>
 
-      <button style={styles.button} onClick={handleLogin}>
-        Continue as User 101
+      <input
+        className="border p-2 mb-3 w-full"
+        placeholder="Mobile"
+        value={mobile}
+        onChange={(e) => setMobile(e.target.value)}
+      />
+
+      <input
+        type="password"
+        className="border p-2 mb-3 w-full"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+
+      <button
+        onClick={handleLogin}
+        className="bg-blue-600 text-white px-4 py-2 rounded"
+      >
+        Login
       </button>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    textAlign: "center",
-    paddingTop: "120px",
-  },
-  button: {
-    marginTop: "20px",
-    padding: "12px 24px",
-    background: "black",
-    color: "white",
-  },
-};

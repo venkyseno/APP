@@ -1,23 +1,20 @@
-const API_BASE = "http://localhost:8080/api"
+import axios from "axios";
 
-export async function createCase(data) {
-  const res = await fetch(`${API_BASE}/cases`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(data)
-  })
+const api = axios.create({
+  baseURL: "http://localhost:8080/api",
+});
 
-  if (!res.ok) {
-    const text = await res.text()
-    throw new Error(text)
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
+  return config;
+});
 
-  return res.json()
-}
+// Named exports
+export const getWallet = () => api.get("/wallet");
+export const getPendingWithdrawals = () =>
+  api.get("/admin/withdrawals/pending");
 
-export async function getWallet(userId) {
-  const res = await fetch(`${API_BASE}/wallet/${userId}`)
-  return res.json()
-}
+export default api;

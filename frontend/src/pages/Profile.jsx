@@ -1,29 +1,83 @@
+import { useNavigate } from "react-router-dom";
+
 export default function Profile() {
+  const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  const requireLogin = (callback) => {
+    if (!user) {
+      navigate("/login");
+    } else {
+      callback();
+    }
+  };
+
   return (
-    <div className="p-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-gray-300 rounded-full"></div>
-          <div>
-            <p className="font-semibold">Venkatesh</p>
-            <p className="text-sm text-gray-500">9999999999</p>
-          </div>
-        </div>
-        <span>→</span>
-      </div>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Profile</h1>
 
-      <div className="divide-y bg-white rounded-xl shadow">
-        {["Orders","Addresses","Wallet","Coupons","Notifications","Help"].map(item => (
-          <div key={item} className="p-4 flex justify-between">
-            <span>{item}</span>
-            <span>→</span>
-          </div>
-        ))}
-      </div>
+      {/* Profile Header */}
+      <ProfileItem
+        label="Profile Details"
+        onClick={() =>
+          requireLogin(() => {
+            alert("Show profile details modal here");
+          })
+        }
+      />
 
-      <button className="w-full bg-red-500 text-white p-3 rounded-xl">
-        Sign Out
-      </button>
+      <ProfileItem label="Addresses" onClick={() => requireLogin(() => {})} />
+      <ProfileItem label="Coupons" onClick={() => requireLogin(() => {})} />
+      <ProfileItem
+        label="Wallet (Cashback)"
+        onClick={() => requireLogin(() => navigate("/profile/wallet"))}
+      />
+      <ProfileItem
+        label="Orders"
+        onClick={() => requireLogin(() => navigate("/profile/orders"))}
+      />
+
+      {/* Worker Option */}
+      <ProfileItem
+        label="Worker Dashboard"
+        onClick={() =>
+          requireLogin(() => navigate("/worker/dashboard"))
+        }
+      />
+
+      {/* Admin Option */}
+      <ProfileItem
+        label="Admin Dashboard"
+        onClick={() =>
+          requireLogin(() => navigate("/admin/dashboard"))
+        }
+      />
+
+      <ProfileItem label="Help" onClick={() => {}} />
+
+      {user && (
+        <button
+          onClick={() => {
+            localStorage.removeItem("user");
+            navigate("/");
+          }}
+          className="mt-6 bg-red-600 text-white px-4 py-2 rounded"
+        >
+          Logout
+        </button>
+      )}
     </div>
-  )
+  );
+}
+
+function ProfileItem({ label, onClick }) {
+  return (
+    <div
+      onClick={onClick}
+      className="flex justify-between items-center p-4 bg-white rounded-lg shadow mb-3 cursor-pointer"
+    >
+      <span>{label}</span>
+      <span>›</span>
+    </div>
+  );
 }
