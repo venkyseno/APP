@@ -1,8 +1,23 @@
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user"));
+  const [user, setUser] = useState(null);
+
+  // ✅ Safe localStorage parsing
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser && storedUser !== "undefined") {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (error) {
+        console.error("Invalid user in localStorage");
+        localStorage.removeItem("user");
+      }
+    }
+  }, []);
 
   const requireLogin = (callback) => {
     if (!user) {
@@ -16,28 +31,41 @@ export default function Profile() {
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Profile</h1>
 
-      {/* Profile Header */}
+      {/* Profile Details */}
       <ProfileItem
         label="Profile Details"
         onClick={() =>
           requireLogin(() => {
-            alert("Show profile details modal here");
+            alert("Show profile details here");
           })
         }
       />
 
-      <ProfileItem label="Addresses" onClick={() => requireLogin(() => {})} />
-      <ProfileItem label="Coupons" onClick={() => requireLogin(() => {})} />
       <ProfileItem
-        label="Wallet (Cashback)"
-        onClick={() => requireLogin(() => navigate("/profile/wallet"))}
-      />
-      <ProfileItem
-        label="Orders"
-        onClick={() => requireLogin(() => navigate("/profile/orders"))}
+        label="Addresses"
+        onClick={() => requireLogin(() => {})}
       />
 
-      {/* Worker Option */}
+      <ProfileItem
+        label="Coupons"
+        onClick={() => requireLogin(() => {})}
+      />
+
+      <ProfileItem
+        label="Wallet (Cashback)"
+        onClick={() =>
+          requireLogin(() => navigate("/profile/wallet"))
+        }
+      />
+
+      <ProfileItem
+        label="Orders"
+        onClick={() =>
+          requireLogin(() => navigate("/profile/orders"))
+        }
+      />
+
+      {/* Worker Dashboard */}
       <ProfileItem
         label="Worker Dashboard"
         onClick={() =>
@@ -45,7 +73,7 @@ export default function Profile() {
         }
       />
 
-      {/* Admin Option */}
+      {/* Admin Dashboard */}
       <ProfileItem
         label="Admin Dashboard"
         onClick={() =>
@@ -59,6 +87,7 @@ export default function Profile() {
         <button
           onClick={() => {
             localStorage.removeItem("user");
+            setUser(null);
             navigate("/");
           }}
           className="mt-6 bg-red-600 text-white px-4 py-2 rounded"
@@ -74,7 +103,7 @@ function ProfileItem({ label, onClick }) {
   return (
     <div
       onClick={onClick}
-      className="flex justify-between items-center p-4 bg-white rounded-lg shadow mb-3 cursor-pointer"
+      className="flex justify-between items-center p-4 bg-white rounded-lg shadow mb-3 cursor-pointer hover:bg-gray-100"
     >
       <span>{label}</span>
       <span>›</span>

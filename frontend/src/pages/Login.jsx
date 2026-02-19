@@ -8,27 +8,29 @@ export default function Login() {
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    try {
-      const res = await api.post("/users/login", {
-        mobile,
-        password,
-      });
+  try {
+    const res = await api.post("/users/login", {
+      mobile,
+      password,
+    });
 
-      const user = res.data.data;
-      localStorage.setItem("user", JSON.stringify(user));
+    const user = res.data;   // ✅ FIXED HERE
 
-      // Role based redirect
-      if (user.role === "ADMIN") {
-        navigate("/admin/dashboard");
-      } else if (user.role === "WORKER") {
-        navigate("/worker/dashboard");
-      } else {
-        navigate("/profile");
-      }
-    } catch (err) {
-      alert("Invalid credentials");
+    localStorage.setItem("user", JSON.stringify(user));
+
+    if (user.role === "ADMIN") {
+      navigate("/admin/dashboard");
+    } else if (user.role === "WORKER") {
+      navigate("/worker/dashboard");
+    } else {
+      navigate("/profile");
     }
-  };
+
+  } catch (err) {
+    alert("Invalid credentials");
+  }
+};
+
 
   return (
     <div className="p-6">
